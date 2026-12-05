@@ -1,0 +1,26 @@
+[project]
+name = "colorit"
+version = "0.1.0"
+description = "Учебный FastAPI-сервис для построения цветовых палитр"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.143,<1.0",
+    "jinja2>=3.1,<4.0",
+    "uvicorn>=0.54,<1.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.13,<3.0",
+    "pytest>=9.0,<10.0",
+    "ruff>=0.17,<1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

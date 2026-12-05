@@ -1,0 +1,23 @@
+# Окружение и зависимости
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Локальные настройки будущих занятий
+.env
+
+# Локальные проверочные артефакты
+playwright-report/
+test-results/

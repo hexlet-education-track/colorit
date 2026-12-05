@@ -1,0 +1,11 @@
+{
+  "name": "colorit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Локальный запуск FastAPI-интерфейса «Колорит»",
+  "scripts": {
+    "dev": "uv run uvicorn main:app --reload",
+    "start": "uv run uvicorn main:app",
+    "test": "uv run pytest"
+  }
+}

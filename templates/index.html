@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Колорит — учебный сервис для построения цветовых палитр на FastAPI.">
+  <title>Колорит — конструктор цветовых палитр</title>
+  <link rel="icon" href="{{ url_for('static', path='/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  <script src="{{ url_for('static', path='/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Перейти к конструктору</a>
+
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Колорит — на главную">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="2" y="2" width="15" height="15" rx="4" fill="#e76f51"/>
+        <rect x="23" y="2" width="15" height="15" rx="4" fill="#2a9d8f"/>
+        <rect x="2" y="23" width="15" height="15" rx="4" fill="#e9c46a"/>
+        <rect x="23" y="23" width="15" height="15" rx="4" fill="#31572c"/>
+      </svg>
+      <span>Колорит</span>
+    </a>
+    <a class="header-link" href="#how-it-works">Как это работает</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="overline">Цвет начинается с одного выбора</p>
+        <h1 id="page-title">Соберите свою палитру</h1>
+        <p class="hero-description">
+          Выберите базовый цвет, а «Колорит» рассчитает гармоничные сочетания.
+          Готовые HEX-коды можно сразу использовать в макете или CSS.
+        </p>
+      </div>
+      <div class="hero-swatch" style="--hero-color: {{ palette.base }};" aria-hidden="true">
+        <span>{{ palette.base }}</span>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-label="Конструктор палитры">
+      <form class="controls" method="get" action="/palette">
+        <div class="section-heading">
+          <p class="section-label">Исходные данные</p>
+          <h2>Настройте сочетание</h2>
+        </div>
+
+        <label class="color-field">
+          <span>Базовый цвет</span>
+          <span class="color-input-wrap">
+            <input type="color" name="base" value="{{ palette.base }}" aria-label="Выберите базовый цвет">
+            <code>{{ palette.base }}</code>
+          </span>
+        </label>
+
+        <fieldset class="mode-fieldset">
+          <legend>Схема сочетания</legend>
+          {% for mode_key, mode_data in modes.items() %}
+          <label class="mode-option">
+            <input
+              type="radio"
+              name="mode"
+              value="{{ mode_key }}"
+              {% if palette.mode == mode_key %}checked{% endif %}
+            >
+            <span>
+              <strong>{{ mode_data.label }}</strong>
+              <small>{{ mode_data.description }}</small>
+            </span>
+          </label>
+          {% endfor %}
+        </fieldset>
+
+        <button class="primary-button" type="submit">
+          Собрать палитру
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+
+      <section class="results" aria-labelledby="result-title">
+        <div class="result-heading">
+          <div>
+            <p class="section-label">Результат</p>
+            <h2 id="result-title">{{ palette.mode_label }} палитра</h2>
+          </div>
+          <code class="base-code">{{ palette.base }}</code>
+        </div>
+
+        <p class="result-description">{{ palette.description }}</p>
+
+        {% if error %}
+        <div class="error-message" role="alert">
+          <strong>Проверьте исходные данные.</strong>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <div class="palette-grid">
+          {% for swatch in palette.swatches %}
+          <article
+            class="swatch"
+            style="--swatch-color: {{ swatch.hex }}; --swatch-text: {{ swatch.text_color }};"
+          >
+            <span class="swatch-name">{{ swatch.name }}</span>
+            <div class="swatch-footer">
+              <code>{{ swatch.hex }}</code>
+              <button type="button" data-copy="{{ swatch.hex }}" aria-label="Скопировать {{ swatch.hex }}">
+                Копировать
+              </button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        <p class="copy-status" id="copy-status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="explanation" id="how-it-works" aria-labelledby="explanation-title">
+      <div class="section-heading">
+        <p class="section-label">Под поверхностью</p>
+        <h2 id="explanation-title">Не магия, а понятный маршрут запроса</h2>
+      </div>
+      <div class="explanation-grid">
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="4" y="5" width="24" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M10 27h12M12 13l-3 3 3 3M20 13l3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h3>Форма отправляет параметры</h3>
+          <p>Браузер передаёт выбранный цвет и схему в GET-запросе на адрес <code>/palette</code>.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M7 7h18v18H7zM12 12h8v8h-8z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 3v4M20 3v4M12 25v4M20 25v4M3 12h4M3 20h4M25 12h4M25 20h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <h3>Python рассчитывает цвета</h3>
+          <p>FastAPI вызывает функцию, которая переводит HEX в цветовую модель HLS и строит пять оттенков.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 24V10l11-5 11 5v14l-11 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M5 10l11 5 11-5M16 15v14" fill="none" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <h3>Шаблон показывает результат</h3>
+          <p>Jinja2 подставляет рассчитанные значения в HTML, а CSS превращает их в наглядную палитру.</p>
+        </article>
+      </div>
+      <p class="api-note">
+        Нужен результат без интерфейса? Откройте
+        <a href="/api/palette?base={{ palette.base | urlencode }}&amp;mode={{ palette.mode }}">JSON-версию палитры</a>
+        или <a href="/docs">документацию API</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Колорит · учебный проект курса DevOps</span>
+    <span>FastAPI · HTML · CSS · Python</span>
+  </footer>
+</body>
+</html>
